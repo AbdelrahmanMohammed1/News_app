@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:news/core/colors.dart';
 import 'package:news/screens/logIn.dart';
+import 'package:news/screens/settings_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -33,7 +34,9 @@ class ProfileScreen extends StatelessWidget {
                 children: [
                   CircleAvatar(
                     radius: 60.r,
-                    backgroundImage: AssetImage("assets/images/WhatsApp Image 2025-11-27 at 14.14.46_d60597ba.jpg"),
+                    backgroundImage: AssetImage(
+                      "assets/images/WhatsApp Image 2025-11-27 at 14.14.46_d60597ba.jpg",
+                    ),
                   ),
                   Positioned(
                     bottom: 0,
@@ -81,7 +84,12 @@ class ProfileScreen extends StatelessWidget {
             _buildProfileOption(
               icon: Icons.settings_outlined,
               title: "Settings",
-              onTap: () {},
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => SettingsScreen()),
+                );
+              },
             ),
             _buildProfileOption(
               icon: Icons.notifications_none,

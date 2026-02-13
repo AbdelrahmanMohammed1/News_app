@@ -7,6 +7,8 @@ import 'package:news/screens/settings_screen.dart';
 import 'package:news/services/news_service.dart';
 import 'package:news/widgets/breaking_news_card.dart';
 import 'package:news/widgets/recommendation_card.dart';
+import 'package:carousel_slider/carousel_slider.dart';
+import 'package:intl/intl.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -18,6 +20,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   late Future<List<Article>> _breakingNewsFuture;
   late Future<List<Article>> _recommendationNewsFuture;
+  int _currentIndex = 0; // Added state variable
 
   @override
   void initState() {
@@ -108,7 +111,7 @@ class _HomeScreenState extends State<HomeScreen> {
               SizedBox(height: 16.h),
               // Breaking News Carousel
               SizedBox(
-                height: 250.h, // Adjusted height for better visibility
+                height: 300.h, // Increased height for indicators
                 child: FutureBuilder<List<Article>>(
                   future: _breakingNewsFuture,
                   builder: (context, snapshot) {
@@ -129,28 +132,71 @@ class _HomeScreenState extends State<HomeScreen> {
                     }
 
                     final articles = snapshot.data!;
-                    return ListView.builder(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: articles.length,
-                      itemBuilder: (context, index) {
-                        return BreakingNewsCard(
-                          // Mapping Article to Map for widget compatibility
-                          news: {
-                            "title": articles[index].title,
-                            "author":
-                                articles[index].author ??
-                                articles[index].source ??
-                                "Unknown",
-                            "time": articles[index].publishedAt ?? "",
-                            "imageUrl":
-                                articles[index].urlToImage ??
-                                "https://via.placeholder.com/300",
-                            "content": articles[index].content ?? "",
-                            "url": articles[index].url,
-                            "category": "Top Headlines",
-                          },
-                        );
-                      },
+                    return Column(
+                      children: [
+                        CarouselSlider(
+                          items: articles.take(5).map((article) {
+                            return BreakingNewsCard(
+                              news: {
+                                "title": article.title,
+                                "author":
+                                    article.author ??
+                                    article.source ??
+                                    "Unknown",
+                                "time": article.publishedAt != null
+                                    ? DateFormat("yyyy-MM-dd").format(
+                                        DateTime.parse(article.publishedAt!),
+                                      )
+                                    : "",
+                                "imageUrl":
+                                    article.urlToImage ??
+                                    "https://via.placeholder.com/300",
+                                "content": article.content ?? "",
+                                "url": article.url,
+                                "category": "Top Headlines",
+                              },
+                            );
+                          }).toList(),
+                          options: CarouselOptions(
+                            height: 250.h,
+                            autoPlay: true,
+                            enlargeCenterPage: true,
+                            viewportFraction: 0.8,
+                            aspectRatio: 2.0,
+                            onPageChanged: (index, reason) {
+                              setState(() {
+                                _currentIndex = index;
+                              });
+                            },
+                          ),
+                        ),
+                        SizedBox(height: 12.h),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: articles
+                              .take(8)
+                              .toList()
+                              .asMap()
+                              .entries
+                              .map((entry) {
+                                return Container(
+                                  width: _currentIndex == entry.key
+                                      ? 24.w
+                                      : 8.w,
+                                  height: 8.h,
+                                  margin: EdgeInsets.symmetric(horizontal: 4.w),
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.rectangle,
+                                    borderRadius: BorderRadius.circular(4.r),
+                                    color: _currentIndex == entry.key
+                                        ? AppColors.primary
+                                        : Colors.grey.withOpacity(0.3),
+                                  ),
+                                );
+                              })
+                              .toList(),
+                        ),
+                      ],
                     );
                   },
                 ),
@@ -212,7 +258,11 @@ class _HomeScreenState extends State<HomeScreen> {
                               articles[index].author ??
                               articles[index].source ??
                               "Unknown",
-                          "time": articles[index].publishedAt ?? "",
+                          "time": articles[index].publishedAt != null
+                              ? DateFormat("yyyy-MM-dd").format(
+                                  DateTime.parse(articles[index].publishedAt!),
+                                )
+                              : "",
                           "imageUrl":
                               articles[index].urlToImage ??
                               "https://via.placeholder.com/150",

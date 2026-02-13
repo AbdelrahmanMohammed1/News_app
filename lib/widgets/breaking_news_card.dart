@@ -29,76 +29,83 @@ class BreakingNewsCard extends StatelessWidget {
         );
       },
       child: Container(
-        width: 320.w, // Slightly wider
         margin: EdgeInsets.only(right: 16.w),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(24.r), // More rounded
-          image: DecorationImage(
-            image: CachedNetworkImageProvider(news['imageUrl']),
-            fit: BoxFit.cover,
-          ),
-        ),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24.r),
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Colors.black.withOpacity(0.0),
-                Colors.black.withOpacity(0.9), // Darker fade
-              ],
-              stops: const [0.5, 1.0],
+        child: Stack(
+          children: [
+            // 1. Background Image
+            Positioned.fill(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(24.r),
+                child: CachedNetworkImage(
+                  imageUrl: news['imageUrl'],
+                  fit: BoxFit.cover,
+                ),
+              ),
             ),
-          ),
-          padding: EdgeInsets.all(20.w),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              // Badge at top left
-              Align(
-                alignment: Alignment.topLeft,
-                child: Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 12.w,
-                    vertical: 6.h,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary,
-                    borderRadius: BorderRadius.circular(20.r),
-                  ),
-                  child: Text(
-                    news['author']
-                        .toString()
-                        .split(' ')
-                        .first, // Shorten source name
-                    style: GoogleFonts.poppins(
-                      color: Colors.white,
-                      fontSize: 12.sp,
-                      fontWeight: FontWeight.w600,
-                    ),
+            // 2. Gradient Overlay
+            Positioned.fill(
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(24.r),
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Colors.transparent, Colors.black.withOpacity(0.9)],
+                    stops: const [0.5, 1.0],
                   ),
                 ),
               ),
-              // Content at bottom
-              Column(
+            ),
+            // 3. Content
+            Padding(
+              padding: EdgeInsets.all(20.w),
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    news['title'],
-                    style: GoogleFonts.poppins(
-                      color: Colors.white,
-                      fontSize: 18.sp,
-                      fontWeight: FontWeight.bold,
-                      height: 1.2,
+                  // Badge at top left
+                  Align(
+                    alignment: Alignment.topLeft,
+                    child: Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 12.w,
+                        vertical: 6.h,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.primary,
+                        borderRadius: BorderRadius.circular(20.r),
+                      ),
+                      child: Text(
+                        news['author']
+                            .toString()
+                            .split(' ')
+                            .first, // Shorten source name
+                        style: GoogleFonts.poppins(
+                          color: Colors.white,
+                          fontSize: 12.sp,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
                   ),
-                  SizedBox(height: 8.h),
-                  Row(
+                  // Content at bottom
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      // Title
+                      Text(
+                        news['title'],
+                        style: GoogleFonts.poppins(
+                          color: Colors.white,
+                          fontSize: 18.sp,
+                          fontWeight: FontWeight.bold,
+                          height: 1.2,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      SizedBox(height: 8.h),
+                      // Author • Time
                       Text(
                         "${news['author']} • ${news['time']}",
                         style: GoogleFonts.poppins(
@@ -111,8 +118,8 @@ class BreakingNewsCard extends StatelessWidget {
                   ),
                 ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

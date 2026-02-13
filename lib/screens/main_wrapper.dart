@@ -54,7 +54,7 @@ class _MainWrapperState extends State<MainWrapper> {
             fontWeight: FontWeight.w500,
             fontSize: 12.sp,
           ),
-          type: BottomNavigationBarType.fixed,
+          type: BottomNavigationBarType.shifting,
           items: const [
             BottomNavigationBarItem(
               icon: Icon(Icons.home_outlined),
